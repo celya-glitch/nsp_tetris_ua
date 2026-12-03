@@ -19,7 +19,7 @@ jobs:
           cp tetris.elf exefs/main
           cp tetris.nacp control/control.nacp
           cp icon.jpg control/icon_AmericanEnglish.dat
-          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Давид"
+          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Celya"
       - name: Upload NSP
         uses: actions/upload-artifact@v4
         with:
