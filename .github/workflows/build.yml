@@ -7,23 +7,22 @@ jobs:
     container:
       image: devkitpro/devkita64:latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
       - name: Compile ELF and NACP
         run: make
       - name: Build NSP
         run: |
-          apt-get update && apt-get install -y wget unzip
-          URL="https://github.com"
-          wget -O hbp.zip "$URL"
+          apt-get update && apt-get install -y curl unzip
+          curl -s https://github.com | grep "browser_download_url.*zip" | cut -d '"' -f 4 | xargs curl -L -o hbp.zip
           unzip -o hbp.zip
           mkdir -p exefs romfs control
           cp tetris.elf exefs/main
           cp tetris.nacp control/control.nacp
           cp icon.jpg control/icon_AmericanEnglish.dat
           chmod +x hacBrewPack
-          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Celya"
+          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Давид"
       - name: Upload NSP
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: MyTetris-NSP
           path: hacbrewpack_nsp/*.nsp
