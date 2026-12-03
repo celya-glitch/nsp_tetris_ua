@@ -1,0 +1,27 @@
+name: Build Switch NSP
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile NRO
+        run: make
+      - name: Build NSP
+        run: |
+          apt-get update && apt-get install -y wget unzip
+          wget https://github.com
+          unzip hacBrewPack_v3.05.zip
+          mkdir -p exefs romfs control
+          cp tetris.elf exefs/main
+          cp tetris.nacp control/control.nacp
+          cp icon.jpg control/icon_AmericanEnglish.dat
+          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Давид"
+      - name: Upload NSP
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyTetris-NSP
+          path: hacbrewpack_nsp/*.nsp
