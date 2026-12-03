@@ -1,4 +1,4 @@
-name: Build Switch NSP
+name: Build Switch NRO
 on: [push]
 
 jobs:
@@ -8,21 +8,13 @@ jobs:
       image: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile ELF and NACP
-        run: make
-      - name: Build NSP
+      - name: Compile
         run: |
-          apt-get update && apt-get install -y curl unzip
-          curl -s https://github.com | grep "browser_download_url.*zip" | cut -d '"' -f 4 | xargs curl -L -o hbp.zip
-          unzip -o hbp.zip
-          mkdir -p exefs romfs control
-          cp tetris.elf exefs/main
-          cp tetris.nacp control/control.nacp
-          cp icon.jpg control/icon_AmericanEnglish.dat
-          chmod +x hacBrewPack
-          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Давид"
-      - name: Upload NSP
-        uses: actions/upload-artifact@v4
+          $DEVKITPRO/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -O2 -D__SWITCH__ -I$DEVKITPRO/libnx/include -L$DEVKITPRO/libnx/lib -specs=$DEVKITPRO/libnx/switch.specs source/main.cpp -lnx -o tetris.elf
+          $DEVKITPRO/tools/bin/nacptool --create "ТЕТРІС" "Celya" "1.0.0" tetris.nacp
+          $DEVKITPRO/tools/bin/elf2nro tetris.elf tetris.nro --nacp=tetris.nacp
+      - name: Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: MyTetris-NSP
-          path: hacbrewpack_nsp/*.nsp
+          tag_name: v1.0-${{ github.run_number }}
+          files: tetris.nro
