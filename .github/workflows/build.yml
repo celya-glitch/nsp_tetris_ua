@@ -13,14 +13,15 @@ jobs:
       - name: Build NSP
         run: |
           apt-get update && apt-get install -y wget unzip
-          wget -O hbp.zip "https://github.com"
-          unzip hbp.zip
+          URL="https://github.com"
+          wget -O hbp.zip "$URL"
+          unzip -o hbp.zip
           mkdir -p exefs romfs control
           cp tetris.elf exefs/main
           cp tetris.nacp control/control.nacp
           cp icon.jpg control/icon_AmericanEnglish.dat
           chmod +x hacBrewPack
-          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Давид"
+          ./hacBrewPack -k prod.keys --titleid 0100AABBCCDD0000 --titlename "МІЙ ТЕТРІС" --titlepublisher "Celya"
       - name: Upload NSP
         uses: actions/upload-artifact@v5
         with:
